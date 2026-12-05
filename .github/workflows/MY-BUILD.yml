@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: MIT
+# Personal manual-only build workflow (zero cron, zero conflict with upstream)
+
+name: MY-BUILD
+
+on:
+  workflow_dispatch:
+    inputs:
+      CONFIG:
+        description: '编译目标配置'
+        default: 'IPQ807X-WIFI-YES'
+        required: true
+        type: choice
+        options:
+          - IPQ807X-WIFI-YES
+          - MEDIATEK-WIFI-YES
+      WRT_NAME:
+        description: '默认主机名'
+        default: 'AP8220'
+        required: false
+        type: string
+      WRT_IP:
+        description: '默认管理地址（AP8220 常用 192.168.10.1，MTK 常用 192.168.8.1）'
+        default: '192.168.10.1'
+        required: false
+        type: string
+      PACKAGE:
+        description: '手动调整插件包，多个请用\n符号隔开。'
+        required: false
+        type: string
+      TEST:
+        description: '仅输出配置文件，不编译固件。'
+        default: false
+        required: false
+        type: boolean
+
+permissions: write-all
+
+jobs:
+  build:
+    name: ${{ inputs.CONFIG }}
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      WRT_CONFIG: ${{ inputs.CONFIG }}
+      WRT_THEME: vantage
+      WRT_NAME: ${{ inputs.WRT_NAME || 'AP8220' }}
+      WRT_SSID: OWRT
+      WRT_WORD: 12345678
+      WRT_IP: ${{ inputs.WRT_IP || '192.168.10.1' }}
+      WRT_PW: 无
+      WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
+      WRT_BRANCH: owrt
+      WRT_SOURCE: VIKINGYFY/immortalwrt
+      WRT_PACKAGE: ${{ inputs.PACKAGE }}
+      WRT_TEST: ${{ inputs.TEST || false }}
