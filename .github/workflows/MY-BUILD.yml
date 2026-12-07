@@ -13,15 +13,13 @@ on:
         type: choice
         options:
           - IPQ807X-WIFI-YES
-          - MEDIATEK-WIFI-YES
+          - CUDY-TR3000-256M-WIFI-YES
       WRT_NAME:
-        description: '默认主机名'
-        default: 'AP8220'
+        description: '默认主机名（留空自动：AP8220 / TR3000）'
         required: false
         type: string
       WRT_IP:
-        description: '默认管理地址（AP8220 常用 192.168.10.1，MTK 常用 192.168.8.1）'
-        default: '192.168.10.1'
+        description: '默认管理地址（留空自动：AP8220→192.168.10.1，TR3000→192.168.8.1）'
         required: false
         type: string
       PACKAGE:
@@ -43,10 +41,10 @@ jobs:
     with:
       WRT_CONFIG: ${{ inputs.CONFIG }}
       WRT_THEME: vantage
-      WRT_NAME: ${{ inputs.WRT_NAME || 'AP8220' }}
+      WRT_NAME: ${{ inputs.WRT_NAME || (inputs.CONFIG == 'CUDY-TR3000-256M-WIFI-YES' && 'TR3000' || 'AP8220') }}
       WRT_SSID: OWRT
       WRT_WORD: 12345678
-      WRT_IP: ${{ inputs.WRT_IP || '192.168.10.1' }}
+      WRT_IP: ${{ inputs.WRT_IP || (inputs.CONFIG == 'CUDY-TR3000-256M-WIFI-YES' && '192.168.8.1' || '192.168.10.1') }}
       WRT_PW: 无
       WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
       WRT_BRANCH: owrt
