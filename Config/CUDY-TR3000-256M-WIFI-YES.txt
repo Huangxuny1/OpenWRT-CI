@@ -1,0 +1,17 @@
+#设备平台
+CONFIG_TARGET_mediatek=y
+CONFIG_TARGET_mediatek_filogic=y
+#设备列表
+CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_cudy_tr3000-v1-256mb=y
+#内核调整（与上游 MEDIATEK-WIFI-YES 对齐）
+CONFIG_PACKAGE_kmod-cryptodev=y
+CONFIG_PACKAGE_kmod-tls=y
+#Tailscale（仅 TR3000 256M 独享，不影响 AP8220 128M 镜像体积）
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
+#旅行路由（酒店 Wi-Fi 中继 / 门户认证 + 二维码）
+CONFIG_PACKAGE_travelmate=y
+CONFIG_PACKAGE_luci-app-travelmate=y
+CONFIG_PACKAGE_luci-i18n-travelmate-zh-cn=y
+CONFIG_PACKAGE_qrencode=y
