@@ -19,7 +19,7 @@ on:
         required: false
         type: string
       WRT_IP:
-        description: '默认管理地址（留空自动：AP8220→192.168.10.1，TR3000→192.168.8.1）'
+        description: '默认管理地址（留空自动：AP8220→192.168.10.1，TR3000→192.168.6.1）'
         required: false
         type: string
       PACKAGE:
@@ -44,10 +44,11 @@ jobs:
       WRT_NAME: ${{ inputs.WRT_NAME || (inputs.CONFIG == 'CUDY-TR3000-256M-WIFI-YES' && 'TR3000' || 'AP8220') }}
       WRT_SSID: OWRT
       WRT_WORD: 12345678
-      WRT_IP: ${{ inputs.WRT_IP || (inputs.CONFIG == 'CUDY-TR3000-256M-WIFI-YES' && '192.168.8.1' || '192.168.10.1') }}
+      WRT_IP: ${{ inputs.WRT_IP || (inputs.CONFIG == 'CUDY-TR3000-256M-WIFI-YES' && '192.168.6.1' || '192.168.10.1') }}
       WRT_PW: 无
       WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
       WRT_BRANCH: owrt
       WRT_SOURCE: VIKINGYFY/immortalwrt
-      WRT_PACKAGE: ${{ inputs.PACKAGE }}
+      # TR3000 专属后置裁剪（在 GENERAL.txt 之后生效，仅裁掉 TR3000 无对应硬件的驱动/冗余项，保留 USB3 存储与手机 USB 共享；手动 PACKAGE 置后仍可覆盖）
+      WRT_PACKAGE: ${{ inputs.CONFIG == 'CUDY-TR3000-256M-WIFI-YES' && format('{0}\n{1}', 'CONFIG_PACKAGE_kmod-ata-ahci=n\nCONFIG_PACKAGE_kmod-ata-core=n\nCONFIG_PACKAGE_kmod-nvme=n\nCONFIG_PACKAGE_libnvme=n\nCONFIG_PACKAGE_nvme-cli=n\nCONFIG_PACKAGE_kmod-dsa=n\nCONFIG_PACKAGE_mmc-utils=n\nCONFIG_PACKAGE_kmod-usb-ohci=n\nCONFIG_PACKAGE_kmod-usb-uhci=n\nCONFIG_PACKAGE_kmod-usb-ehci=n\nCONFIG_PACKAGE_kmod-sound-core=n\nCONFIG_PACKAGE_kmod-usb-audio=n\nCONFIG_PACKAGE_kmod-fs-btrfs=n\nCONFIG_PACKAGE_kmod-fs-ksmbd=n\nCONFIG_PACKAGE_smartmontools=n\nCONFIG_PACKAGE_smartmontools-drivedb=n', inputs.PACKAGE) || inputs.PACKAGE }}
       WRT_TEST: ${{ inputs.TEST || false }}
