@@ -10,6 +10,13 @@ CONFIG_PACKAGE_kmod-tls=y
 CONFIG_PACKAGE_kmod-crypto-user=y
 CONFIG_PACKAGE_kmod-tcp-bbr=y
 
+#dae / daed eBPF 透明代理内核支持（仅 TR3000 256M 启用，配合 PRIVATE.txt 中的 XDP/BPF 与 kmod-sched-bpf）
+CONFIG_KERNEL_DEBUG_INFO=y
+CONFIG_KERNEL_DEBUG_INFO_REDUCED=n
+CONFIG_KERNEL_DEBUG_INFO_BTF=y
+CONFIG_KERNEL_KPROBES=y
+CONFIG_KERNEL_BPF_EVENTS=y
+
 #可升级 Tailscale（方案 A：仅内置 whzhni1/luci-app-tailscale 2.0.4 + 运行依赖，零 ROM 死空间浪费）
 # 刷完后在 LuCI「服务 → Tailscale → 更新」一键拉取 <10MB 核心至 171MiB Overlay，并支持后续一键热升级/回滚/c2n
 CONFIG_PACKAGE_ca-bundle=y
