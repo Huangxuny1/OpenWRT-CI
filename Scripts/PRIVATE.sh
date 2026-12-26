@@ -54,20 +54,30 @@ cat > ./files/etc/uci-defaults/99-cudy-tr3000-optimize <<'EOF'
 uci -q set network.globals.packet_steering='1'
 uci -q commit network
 
-# 2. 时区与 ZRAM 压缩内存配置（512MB RAM 防 OpenClash + Tailscale OOM）
+# 2. 时区、可靠 NTP 源与 ZRAM 压缩内存配置（512MB RAM 防 OpenClash + Tailscale OOM）
 uci -q set system.@system[0].zonename='Asia/Shanghai'
 uci -q set system.@system[0].timezone='CST-8'
 uci -q set system.@system[0].zram_comp_algo='lz4'
 uci -q set system.@system[0].zram_size_mb='256'
+uci -q delete system.ntp.server
+uci -q add_list system.ntp.server='ntp.aliyun.com'
+uci -q add_list system.ntp.server='ntp.tencent.com'
+uci -q add_list system.ntp.server='time.apple.com'
+uci -q add_list system.ntp.server='time.cloudflare.com'
+uci -q set system.ntp.enabled='1'
 uci -q commit system
 
-# 3. 防火墙保持关闭硬件流表卸载 + 开启 FullCone（确保 OpenClash / SQM 正常生效）
+# 3. 强制启用 LAN 口 DHCPv4（跳过 OpenWrt SNAPSHOT 异步 dhcp_probe 竞态，避免 OpenClash 重启 dnsmasq 后丢失 dhcp-range）
+uci -q set dhcp.lan.force='1'
+uci -q commit dhcp
+
+# 4. 防火墙保持关闭硬件流表卸载 + 开启 FullCone（确保 OpenClash / SQM 正常生效）
 uci -q set firewall.@defaults[0].flow_offloading='0'
 uci -q set firewall.@defaults[0].flow_offloading_hw='0'
 uci -q set firewall.@defaults[0].fullcone='1'
 uci -q commit firewall
 
-# 4. 若 /etc/config/wireless 已生成则立即触发一次首启 Wi-Fi 调优（与 hotplug 共用标记防重复）
+# 5. 若 /etc/config/wireless 已生成则立即触发一次首启 Wi-Fi 调优（与 hotplug 共用标记防重复）
 if [ -x /etc/hotplug.d/ieee80211/99-cudy-tr3000-wifi ] && [ -s /etc/config/wireless ]; then
 	ACTION=add /etc/hotplug.d/ieee80211/99-cudy-tr3000-wifi
 fi
