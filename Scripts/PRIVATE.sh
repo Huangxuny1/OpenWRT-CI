@@ -1,7 +1,19 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 # 私有扩展构建脚本（由上游 Scripts/Packages.sh 自动 source，保持上游文件零冲突）
-# 严格仅针对 Cudy TR3000 目标生效，完全不影响 IPQ807X / AP8220 及其他设备
+# 1) 通用部分对所有编译目标生效（含 IPQ807X / AP8220 与 Cudy TR3000）
+# 2) 下方 Cudy TR3000 专属部分由 WRT_CONFIG 严格隔离，不影响其他设备
+
+# 通用网络调优：默认启用 TCP BBR（kmod-tcp-bbr 由 Config/PRIVATE.txt 内置并随 kmodloader 自动加载）
+# 沿用 OpenWrt 默认 fq_codel 配合 Linux 6.18 内部 TCP pacing，与 WAN 口 SQM CAKE 兼容
+mkdir -p ./files/etc/sysctl.d
+cat > ./files/etc/sysctl.d/99-bbr.conf <<'EOF'
+# Enable TCP BBR congestion control by default (Linux 6.18 internal pacing + fq_codel)
+net.core.default_qdisc=fq_codel
+net.ipv4.tcp_congestion_control=bbr
+net.ipv4.tcp_slow_start_after_idle=0
+EOF
+echo "Applied common TCP BBR sysctl configuration (./files/etc/sysctl.d/99-bbr.conf)."
 
 if [[ "${WRT_CONFIG:-}" != CUDY-TR3000* ]]; then
 	return 0 2>/dev/null || exit 0
